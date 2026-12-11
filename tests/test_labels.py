@@ -25,7 +25,6 @@ import io
 import json
 import sys
 
-import orjson
 import pytest
 
 from freud_schema.couch import LABEL_MIN_PROBABILITY, run_couch
@@ -151,7 +150,7 @@ QUESTIONS = [
 
 
 def _write_jsonl(path, rows) -> str:
-    path.write_text("".join(orjson.dumps(r).decode() + "\n" for r in rows))
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     return str(path)
 
 
@@ -338,8 +337,8 @@ class TestIngestLabels:
 
     def test_malformed_line_counted(self, ingested, tmp_path, questions_file):
         path = tmp_path / "l.jsonl"
-        path.write_text("{not json\n" + orjson.dumps(
-            _label(SESSION_A, "user_response", "correct")).decode() + "\n")
+        path.write_text("{not json\n" + json.dumps(
+            _label(SESSION_A, "user_response", "correct")) + "\n")
         stats = ingest_labels(ingested, path=str(path), questions=questions_file)
         assert stats["rows_written"] == 1
         assert stats["rejected"] == {"malformed": 1}

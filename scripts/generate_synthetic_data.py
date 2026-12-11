@@ -40,8 +40,6 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import orjson
-
 SEED = 20260311
 CORPUS_START = datetime(2026, 1, 5, 9, 0, tzinfo=timezone.utc)
 CORPUS_END = datetime(2026, 6, 30, 18, 0, tzinfo=timezone.utc)
@@ -130,12 +128,22 @@ def iso(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _dumps(obj, indent: bool = False) -> bytes:
+    """Stdlib JSON in the byte shape the corpus has always had: compact (or
+    two-space indent), UTF-8 as-is."""
+    return json.dumps(
+        obj, indent=2 if indent else None,
+        separators=None if indent else (",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    ).encode("utf-8")
+
+
 def jdump(obj) -> bytes:
-    return orjson.dumps(obj, option=orjson.OPT_INDENT_2) + b"\n"
+    return _dumps(obj, indent=True) + b"\n"
 
 
 def jsonl(rows) -> bytes:
-    return b"".join(orjson.dumps(r) + b"\n" for r in rows)
+    return b"".join(_dumps(r) + b"\n" for r in rows)
 
 
 def rand_dt(rng: random.Random, start: datetime, end: datetime) -> datetime:
@@ -3186,7 +3194,7 @@ class _SessionWriter:
         return self.last_assistant
 
     def lines(self) -> bytes:
-        return b"".join(orjson.dumps(e) + b"\n" for e in self.entries)
+        return b"".join(_dumps(e) + b"\n" for e in self.entries)
 
 
 def _key_row(native_session_id: str, user_uuid: str, assistant_uuid: str,
@@ -3418,7 +3426,7 @@ def count_records(path: Path) -> int | None:
         with open(path, encoding="utf-8") as f:
             return max(0, sum(1 for _ in csv.reader(f)) - 1)
     if suffix == ".json":
-        data = orjson.loads(path.read_bytes())
+        data = json.loads(path.read_bytes())
         if isinstance(data, list):
             return len(data)
         if isinstance(data, dict):

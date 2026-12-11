@@ -5,14 +5,14 @@ snapshots derived from HRIS, product-roadmap evolution across three dates,
 knowledge-base revision history (the deprecated batch-limit staleness trap),
 and a policy supersession chain (draft vs approved). Each test recomputes or
 pins the property the corpus advertises. Mirrors the style of the other
-corpus tests: REPO_ROOT/CORPUS constants, csv/orjson parsing.
+corpus tests: REPO_ROOT/CORPUS constants, csv/json parsing.
 """
 
+import json
 import csv
 from datetime import date
 from pathlib import Path
 
-import orjson
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +26,7 @@ def _csv(path: Path) -> list[dict]:
 
 
 def _jsonl(path: Path) -> list[dict]:
-    return [orjson.loads(line) for line in path.read_bytes().splitlines()
+    return [json.loads(line) for line in path.read_bytes().splitlines()
             if line.strip()]
 
 

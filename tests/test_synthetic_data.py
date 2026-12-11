@@ -13,6 +13,7 @@ public-by-construction (the manifest inventories whatever lands there):
   carry a real email, routable IP, home path, or secret-shaped token.
 """
 
+import json
 import csv
 import importlib.util
 import ipaddress
@@ -20,7 +21,6 @@ import re
 import subprocess
 from pathlib import Path
 
-import orjson
 import pytest
 
 from freud_schema.ingest import ingest_events
@@ -42,19 +42,19 @@ def _load_generator():
 
 @pytest.fixture(scope="module")
 def manifest() -> dict:
-    return orjson.loads((CORPUS / "MANIFEST.json").read_bytes())
+    return json.loads((CORPUS / "MANIFEST.json").read_bytes())
 
 
 @pytest.fixture(scope="module")
 def tickets() -> list[dict]:
     path = CORPUS / "saas" / "tickets" / "support_tickets.jsonl"
-    return [orjson.loads(line) for line in path.read_bytes().splitlines()
+    return [json.loads(line) for line in path.read_bytes().splitlines()
             if line.strip()]
 
 
 @pytest.fixture(scope="module")
 def issues() -> list[dict]:
-    data = orjson.loads(
+    data = json.loads(
         (CORPUS / "saas" / "project_mgmt" / "issues.json").read_bytes())
     return data["issues"]
 
@@ -94,7 +94,7 @@ def test_event_streams_ingest_idempotently(store):
 def test_event_lines_match_adapter_shape():
     for stream in sorted((CORPUS / "events").glob("*.jsonl")):
         for line in stream.read_bytes().splitlines():
-            row = orjson.loads(line)
+            row = json.loads(line)
             assert row["id"] and row["type"] and row["actor"], stream.name
             # Adapter tolerates bad timestamps; the corpus should not have any.
             assert row["timestamp"].endswith("Z"), stream.name
@@ -111,7 +111,7 @@ def test_ticket_references_resolve(tickets, issues):
 
 
 def test_issue_sprints_resolve(issues):
-    sprints = orjson.loads(
+    sprints = json.loads(
         (CORPUS / "saas" / "project_mgmt" / "sprints.json").read_bytes())
     sprint_ids = {s["sprint_id"] for s in sprints}
     for i in issues:
@@ -128,7 +128,7 @@ def test_feedback_references_resolve(tickets):
     corrections_path = CORPUS / "feedback" / "annotation_corrections.jsonl"
     valid_types = {c.value for c in CorrectionType}
     for line in corrections_path.read_bytes().splitlines():
-        c = orjson.loads(line)
+        c = json.loads(line)
         assert c["correction_type"] in valid_types, c["correction_id"]
         assert (CORPUS / c["source_path"]).is_file(), c["source_path"]
 

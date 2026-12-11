@@ -50,8 +50,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
-import orjson
 
+from freud_schema import jsonio
 from freud_schema.discovery import SessionFile, default_projects_root, discover_sessions
 from freud_schema.store import ExperimentStore
 from freud_schema.tables import (
@@ -684,11 +684,11 @@ def _question_definition(row: dict) -> str:
     """The stored definition of a question: type, text and static
     options, serialized so an edited question under the same version is
     detectable rather than silently merged."""
-    return orjson.dumps(
+    return jsonio.dumps(
         {"type": row.get("type"), "text": row.get("text"),
          "options": row.get("options")},
-        option=orjson.OPT_SORT_KEYS,
-    ).decode("utf-8")
+        sort_keys=True,
+    )
 
 
 def register_label_questions(store: ExperimentStore, path: str | Path) -> int:
@@ -708,8 +708,8 @@ def register_label_questions(store: ExperimentStore, path: str | Path) -> int:
         if not line.strip():
             continue
         try:
-            row = orjson.loads(line)
-        except orjson.JSONDecodeError as e:
+            row = json.loads(line)
+        except json.JSONDecodeError as e:
             raise ValueError(f"questions line {lineno}: not JSON") from e
         qid = row.get("question_id")
         version = _parse_question_version(row.get("question_version"))
@@ -924,8 +924,8 @@ def ingest_labels(
                 continue
             stats.rows_read += 1
             try:
-                row = orjson.loads(line)
-            except orjson.JSONDecodeError:
+                row = json.loads(line)
+            except json.JSONDecodeError:
                 rejected["malformed"] += 1
                 continue
             if not isinstance(row, dict):

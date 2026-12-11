@@ -16,8 +16,8 @@ import re
 from dataclasses import dataclass
 from typing import Protocol
 
-import orjson
 
+from freud_schema import jsonio
 from freud_schema.harness import compose_preset
 from freud_schema.store import ExperimentStore
 from freud_schema.tables import SkillStatus
@@ -234,7 +234,7 @@ def _format_feedback_summary(agg: list[dict]) -> str:
         fields = ", ".join(entry["fields"]) if entry["fields"] else "N/A"
         lines.append(f"- {ct}: {count} corrections (fields: {fields})")
         for ex in entry.get("examples", []):
-            ex_str = orjson.dumps(ex).decode()
+            ex_str = jsonio.dumps(ex)
             if len(ex_str) > 200:
                 ex_str = ex_str[:200] + "..."
             lines.append(f"  Example: {ex_str}")
@@ -254,11 +254,11 @@ class EchoProvider:
     """
 
     def complete(self, system: str, user: str) -> CompletionResult:
-        content = orjson.dumps({
+        content = jsonio.dumps({
             "model": "echo",
             "system_prompt": system,
             "user_message": user,
-        }).decode()
+        })
         return CompletionResult(content=content, model="echo")
 
 

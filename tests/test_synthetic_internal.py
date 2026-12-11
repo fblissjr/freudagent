@@ -2,14 +2,14 @@
 plus the two internal event streams). These files back the HRIS / ITSM /
 finance / IAM / security scenarios, and their value for eval is the derived
 figures and cross-source references holding exactly. Mirrors the style of
-test_synthetic_data.py: module fixtures, csv/orjson parsing, shared constants.
+test_synthetic_data.py: module fixtures, csv/json parsing, shared constants.
 """
 
+import json
 import csv
 from collections import defaultdict
 from pathlib import Path
 
-import orjson
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +24,7 @@ def _csv(path: Path) -> list[dict]:
 
 
 def _jsonl(path: Path) -> list[dict]:
-    return [orjson.loads(line) for line in path.read_bytes().splitlines()
+    return [json.loads(line) for line in path.read_bytes().splitlines()
             if line.strip()]
 
 

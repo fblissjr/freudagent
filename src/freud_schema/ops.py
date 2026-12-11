@@ -1,7 +1,7 @@
 """Shared dispatch layer for every write surface (M16).
 
 Pure functions taking (store: ExperimentStore, typed params) and returning
-plain dicts (keys/status/counts -- orjson-serializable). Both the CLI
+plain dicts (keys/status/counts -- JSON-serializable). Both the CLI
 (cli.py) and the MCP store-ops server (mcp_server.py) call these; neither
 surface talks to ExperimentStore directly for a write, so the two cannot
 drift the way the CLI and the /couch skill's raw-INSERT exception did.

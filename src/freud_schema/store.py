@@ -21,13 +21,14 @@ status/result/completed_at update in place as the session progresses.
 finding_type is registry-validated against dim_finding_type here (no
 CHECK constraint) so new finding vocabularies are data, not DDL.
 
-All queries are parameterized. JSON fields are serialized with orjson
+All queries are parameterized. JSON fields are serialized with jsonio
 on write and deserialized on read via automatic type detection from
 DuckDB's cursor.description (type_code == "JSON").
 """
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from contextlib import contextmanager
@@ -36,8 +37,8 @@ from datetime import datetime
 from uuid import uuid4
 
 import duckdb
-import orjson
 
+from freud_schema import jsonio
 from freud_schema.db import init_schema
 from freud_schema.keys import dimension_key, hash_diff
 from freud_schema.tables import (
@@ -88,14 +89,14 @@ def _json(val: dict | list | None) -> str | None:
     """Serialize a dict or list to JSON string for DuckDB, or None."""
     if val is None:
         return None
-    return orjson.dumps(val).decode()
+    return jsonio.dumps(val)
 
 
 def _from_json(val: str | None) -> dict | list | None:
     """Deserialize a JSON string from DuckDB, or None."""
     if val is None:
         return None
-    return orjson.loads(val)
+    return json.loads(val)
 
 
 @dataclass
@@ -240,7 +241,7 @@ class ExperimentStore:
 
         Uses cursor.description to map by column name (not position).
         JSON columns detected via DuckDBPyType == "JSON" and deserialized
-        with orjson. All other types pass through as-is.
+        with json.loads. All other types pass through as-is.
         """
         d = {}
         for col_desc, value in zip(description, row):
@@ -1508,7 +1509,7 @@ class ExperimentStore:
         """Spill rows to a temp newline-delimited JSON file and load with
         one `read_json` INSERT -- the fresh-ingest speed fix (BACKLOG
         "fresh-ingest insert speed"; measured ~300-600x over per-row
-        executemany at ingest volumes on a 50k-row fixture). orjson
+        executemany at ingest volumes on a 50k-row fixture). jsonio
         serializes nested dict/list values as native JSON (not
         double-encoded strings) and datetimes as ISO 8601, both of which
         `columns=` type-casts correctly on read. table/col_types come from
@@ -1524,7 +1525,7 @@ class ExperimentStore:
             spill_path = os.path.join(tmpdir, "spill.jsonl")
             with open(spill_path, "wb") as f:
                 for row in rows:
-                    f.write(orjson.dumps(row))
+                    f.write(jsonio.dumpb(row))
                     f.write(b"\n")
             cols_sql = ", ".join(columns)
             types_sql = ", ".join(f"'{c}': '{col_types[c]}'" for c in columns)

@@ -12,10 +12,10 @@ parallel; the main session validates on-disk existence at integration time. Here
 we only assert each path is a well-formed relative path under data/synthetic/.
 """
 
+import json
 import csv
 from pathlib import Path
 
-import orjson
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -55,14 +55,14 @@ def _is_wellformed_corpus_path(path: str) -> bool:
 @pytest.fixture(scope="module")
 def conflicts() -> list[dict]:
     path = CORPUS / "eval" / "conflicts.jsonl"
-    return [orjson.loads(line) for line in path.read_bytes().splitlines()
+    return [json.loads(line) for line in path.read_bytes().splitlines()
             if line.strip()]
 
 
 @pytest.fixture(scope="module")
 def decisions() -> list[dict]:
     path = CORPUS / "governance" / "decision_log.jsonl"
-    return [orjson.loads(line) for line in path.read_bytes().splitlines()
+    return [json.loads(line) for line in path.read_bytes().splitlines()
             if line.strip()]
 
 

@@ -23,9 +23,9 @@ rule history on disk, rather than trusting the generator that wrote both:
 from __future__ import annotations
 
 from collections import defaultdict
+import json
 from pathlib import Path
 
-import orjson
 import pytest
 
 from freud_schema.couch import run_couch
@@ -42,7 +42,7 @@ _TRAP_PREFIXES = ("<command-", "<local-command", "<system-reminder>",
 
 
 def _jsonl(path: Path) -> list[dict]:
-    return [orjson.loads(line) for line in path.read_bytes().splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_bytes().splitlines() if line.strip()]
 
 
 @pytest.fixture(scope="module")
@@ -189,7 +189,7 @@ def test_ingest_refuses_labels_on_every_non_unit_entry(store, key, tmp_path):
                     "labeler_kind": "key", "labeler": "synthetic",
                     "value": "correct"})
     labels = tmp_path / "non_unit_labels.jsonl"
-    labels.write_bytes(b"".join(orjson.dumps(r) + b"\n" for r in rows))
+    labels.write_bytes(b"".join(json.dumps(r).encode() + b"\n" for r in rows))
     stats = ingest_labels(store, path=labels, questions=QUESTIONS)
     assert stats["rows_written"] == 0
     assert sum(stats["rejected"].values()) == len(rows)

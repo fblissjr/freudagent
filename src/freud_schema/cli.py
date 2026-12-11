@@ -4,10 +4,11 @@ the governed data operations behind the flywheel."""
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
-import orjson
 
+from freud_schema import jsonio
 from freud_schema.archetypes import (
     ARCHETYPES,
     get_archetype,
@@ -34,12 +35,12 @@ def _print_json(data: dict | str, indent: str = "  ") -> None:
     """Pretty-print JSON data (dict or string) with a fixed indent prefix."""
     if isinstance(data, str):
         try:
-            data = orjson.loads(data)
+            data = json.loads(data)
         except Exception:
             for line in data.split("\n"):
                 print(f"{indent}{line}")
             return
-    text = orjson.dumps(data, option=orjson.OPT_INDENT_2).decode()
+    text = jsonio.dumps(data, indent=True)
     for line in text.split("\n"):
         print(f"{indent}{line}")
 
@@ -615,7 +616,7 @@ def _handle_feedback(args) -> None:
         elif args.feedback_action == "add":
             from freud_schema import ops
             try:
-                correction = orjson.loads(args.correction)
+                correction = json.loads(args.correction)
             except Exception:
                 print("--correction must be valid JSON", file=sys.stderr)
                 sys.exit(1)
@@ -806,7 +807,7 @@ def _handle_trace_feedback(args) -> None:
             correction = None
             if args.correction:
                 try:
-                    correction = orjson.loads(args.correction)
+                    correction = json.loads(args.correction)
                 except Exception:
                     print("--correction must be valid JSON", file=sys.stderr)
                     sys.exit(1)
@@ -889,8 +890,8 @@ def _handle_proposal(args) -> None:
     with _get_store(args.db) as store:
         if args.proposal_action == "add":
             try:
-                natural_key = orjson.loads(args.natural_key)
-            except orjson.JSONDecodeError:
+                natural_key = json.loads(args.natural_key)
+            except json.JSONDecodeError:
                 print(f"Invalid --natural-key JSON: {args.natural_key}", file=sys.stderr)
                 sys.exit(1)
             evidence = ([k.strip() for k in args.evidence.split(",") if k.strip()]
@@ -911,7 +912,7 @@ def _handle_proposal(args) -> None:
             if not proposals:
                 print("No proposals.")
             for p in proposals:
-                nk = orjson.dumps(p.target_natural_key).decode() if p.target_natural_key else "{}"
+                nk = jsonio.dumps(p.target_natural_key) if p.target_natural_key else "{}"
                 print(f"  [{p.proposal_key[:8]}] [{p.status.value}] "
                       f"{p.target_dimension.value} {nk}: {p.proposed_content[:50]}")
         elif args.proposal_action == "show":
@@ -920,7 +921,7 @@ def _handle_proposal(args) -> None:
             print(f"  Proposal: {p.proposal_key}")
             print(f"  Status: {p.status.value}")
             print(f"  Target: {p.target_dimension.value}")
-            print(f"  Natural key: {orjson.dumps(p.target_natural_key).decode() if p.target_natural_key else '{}'}")
+            print(f"  Natural key: {jsonio.dumps(p.target_natural_key) if p.target_natural_key else '{}'}")
             if p.proposed_version:
                 print(f"  Proposed version: {p.proposed_version}")
             if p.evidence_finding_keys:

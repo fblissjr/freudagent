@@ -5,8 +5,8 @@ denormalization, view-backed aggregation queries, and the unchanged
 orchestrator/provider interfaces.
 """
 
+import json
 import duckdb
-import orjson
 import pytest
 
 from freud_schema.keys import dimension_key
@@ -749,7 +749,7 @@ def test_get_session_with_context(store):
 def test_echo_provider():
     provider = EchoProvider()
     result = provider.complete("system", "user")
-    data = orjson.loads(result.content)
+    data = json.loads(result.content)
     assert data["model"] == "echo"
     assert data["system_prompt"] == "system"
 

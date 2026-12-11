@@ -4,18 +4,18 @@ ar_aging_2026-06-30.csv). Every one of these files is DERIVED from the
 fine-grained corpus, so their eval value is that the grain conversions, key
 derivations, and entity-resolution mappings hold exactly. Each test recomputes
 the ground truth from the source files and asserts an exact match. Mirrors the
-style of test_synthetic_internal.py: module fixtures, csv/orjson parsing,
+style of test_synthetic_internal.py: module fixtures, csv/json parsing,
 shared constants. The normalization helper below doubles as the reference
 implementation for the AR-aging entity resolution.
 """
 
+import json
 import csv
 import re
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
-import orjson
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +31,7 @@ def _csv(path: Path) -> list[dict]:
 
 
 def _jsonl(path: Path) -> list[dict]:
-    return [orjson.loads(line) for line in path.read_bytes().splitlines()
+    return [json.loads(line) for line in path.read_bytes().splitlines()
             if line.strip()]
 
 

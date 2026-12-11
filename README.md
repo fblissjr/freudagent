@@ -317,7 +317,7 @@ uv sync --extra dev
 uv run pytest tests/
 ```
 
-Requires Python 3.10+. Core dependencies are pydantic, duckdb and orjson.
+Requires Python 3.10+. Core dependencies are pydantic and duckdb.
 Optional extras: `anthropic` for the Claude API, `local` for OpenAI-compatible
 endpoints, `mcp` for the store-ops server.
 

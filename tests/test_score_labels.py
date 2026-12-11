@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
 from pathlib import Path
 
-import orjson
 import pytest
 
 from freud_schema.db import connect
@@ -43,7 +43,7 @@ def scorer():
 
 
 def _key_rows() -> list[dict]:
-    return [orjson.loads(line) for line in KEY.read_bytes().splitlines() if line.strip()]
+    return [json.loads(line) for line in KEY.read_bytes().splitlines() if line.strip()]
 
 
 def _model_rows() -> list[dict]:
@@ -73,7 +73,7 @@ def _model_rows() -> list[dict]:
 
 
 def _write(path: Path, rows: list[dict]) -> Path:
-    path.write_bytes(b"".join(orjson.dumps(r) + b"\n" for r in rows))
+    path.write_bytes(b"".join(json.dumps(r).encode() + b"\n" for r in rows))
     return path
 
 

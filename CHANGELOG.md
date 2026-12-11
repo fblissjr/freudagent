@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.44.0
+
+### Changed
+
+- **orjson removed; stdlib `json` everywhere.** Trail of Bits and OpenAI
+  disclosed unpatched vulnerabilities in orjson (2026-12-10), covering every
+  release from at least 3.10.6 through 3.13.0, the locked 3.11.9 included.
+  `loads` has a key cache that crafted input can poison, so later, separate
+  `loads` calls in the same process return rewritten keys. `dumps` can
+  execute code when serializing untrusted data. Ingest parses external
+  transcripts and event streams, so the store was exposed to both.
+- **`freud_schema.jsonio`** (`dumps`/`dumpb`) is the one encoder for the
+  store, ingest, CLI and providers. It writes the same bytes orjson did:
+  compact or two-space indent, UTF-8 as-is, datetime/date/time as ISO 8601,
+  UUID as a string, Enum as its value, NaN/Infinity as `null`. The bytes
+  matter because `_question_definition` is stored and compared on every
+  ingest. The one known difference is float formatting below 1e-4 (orjson
+  `0.00001`, stdlib `1e-05`), which is equal as JSON.
+- **The synthetic corpus is unchanged**: the ported generator writes output
+  byte-identical to the previous one, `MANIFEST.json` included.
+- **`[tool.uv] exclude-dependencies = ["orjson"]`**, so a future dependency
+  cannot reinstall it. CLAUDE.md's JSON convention now says stdlib `json`
+  through `jsonio`.
+
 ## 0.43.0
 
 ### Added

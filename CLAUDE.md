@@ -166,7 +166,7 @@ LICENSE
 
 ## Development
 
-- Python >= 3.10, Pydantic >= 2.0, DuckDB >= 0.9, orjson >= 3.9
+- Python >= 3.10, Pydantic >= 2.0, DuckDB >= 0.9
 - Package manager: **uv** (always use `uv run`, `uv sync`, `uv pip`)
 - Tests: `uv run pytest tests/`
 - `[tool.pytest.ini_options]` in pyproject.toml anchors the rootdir -- without it, collection
@@ -267,7 +267,7 @@ Schema docs: `.claude/skills/db-query.md`
 
 ### Code
 - Models: Pydantic v2 (`model_validate`, `model_dump`), `Field(default_factory=list)` for lists
-- JSON: **orjson** (not json)
+- JSON: stdlib `json`; encode through `freud_schema.jsonio` (`dumps`/`dumpb`), which keeps the byte shape stored keys depend on. Never orjson: dropped in 0.44.0 over unpatched vulnerabilities, and excluded in `[tool.uv]`
 - Enums: construct with members (`SkillStatus.ACTIVE`), never bare strings
 - 23 enum classes in `tables.py` are the single source of truth; CHECK constraints generated from them
 - `finding_type` is deliberately NOT an enum: open vocabulary, registry-validated against `dim_finding_type` in the store (new finding types are rows, not code)
